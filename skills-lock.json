@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "sanity-best-practices": {
+      "source": "sanity-io/agent-toolkit",
+      "sourceType": "github",
+      "skillPath": "skills/sanity-best-practices/SKILL.md",
+      "computedHash": "04259b0e26d127e82814e1c10b827436ab181cf0c772a137c83e1f9bab862b9e"
+    },
+    "sanity-studio-upgrade": {
+      "source": "sanity-io/agent-toolkit",
+      "sourceType": "github",
+      "skillPath": "skills/sanity-studio-upgrade/SKILL.md",
+      "computedHash": "bfe3d646c6adb565c83219789891663e84442c366b14a92ce66ec35ab74bb251"
+    }
+  }
+}
