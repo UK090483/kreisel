@@ -19,6 +19,7 @@ const oldJest = {
     "^lib/(.*)$": "<rootDir>/lib/$1",
     "^pages/(.*)$": "<rootDir>/pages/$1",
     "^PageBuilder/(.*)$": "<rootDir>/PageBuilder/$1",
+    "^testUser$": "<rootDir>/testUser.ts",
 
     /* Handle CSS imports (with CSS modules)
       https://jestjs.io/docs/webpack#mocking-css-modules */

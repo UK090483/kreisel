@@ -13,16 +13,15 @@ process.env.AUTH_SECRET = "x".repeat(32);
 const handler: typeof import("../../pages/api/auth/sendMagicLink").default =
   require("../../pages/api/auth/sendMagicLink").default;
 
-const mockClient = createTestClient({
-  documents: [
-    {
-      _id: "member.test",
-      _type: "member",
-      email: { _type: "slug", current: "erika+praxis@example.de" },
-      allowMember: true,
-    },
-  ],
+const member = (overwrite: Record<string, unknown> = {}) => ({
+  _id: "member.test",
+  _type: "member",
+  email: { _type: "slug", current: "erika+praxis@example.de" },
+  allowMember: true,
+  ...overwrite,
 });
+
+let mockClient = createTestClient({ documents: [member()] });
 
 jest.mock("@services/SanityService/sanity.server", () => ({
   get previewClient() {
@@ -36,8 +35,8 @@ jest.mock("@lib/Email/sendMail", () => ({
   templates: { magicLink: (link: string) => ({ link }) },
 }));
 
-const send = async (email: string) => {
-  const { req, res } = createMocks({ method: "POST", query: { email } });
+const send = async (email: string, method: "POST" | "GET" = "POST") => {
+  const { req, res } = createMocks({ method, query: { email } });
   await handler(
     req as unknown as NextApiRequest,
     res as unknown as NextApiResponse
@@ -46,7 +45,10 @@ const send = async (email: string) => {
 };
 
 describe("sendMagicLink", () => {
-  beforeEach(() => jest.mocked(sendMail).mockClear());
+  beforeEach(() => {
+    mockClient = createTestClient({ documents: [member()] });
+    jest.mocked(sendMail).mockClear();
+  });
 
   // members are stored lowercase, people type whatever their phone suggests
   it.each([
@@ -65,5 +67,29 @@ describe("sendMagicLink", () => {
     const res = await send("nobody@example.de");
     expect(res._getStatusCode()).toBe(404);
     expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it("only accepts POST", async () => {
+    const res = await send("erika+praxis@example.de", "GET");
+    expect(res._getStatusCode()).toBe(405);
+    expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  it("sends at most one mail per minute and member", async () => {
+    expect((await send("erika+praxis@example.de"))._getStatusCode()).toBe(200);
+    expect((await send("Erika+Praxis@example.de"))._getStatusCode()).toBe(429);
+    expect(sendMail).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends again once the minute is over", async () => {
+    mockClient = createTestClient({
+      documents: [
+        member({
+          lastMagicLinkAt: new Date(Date.now() - 61_000).toISOString(),
+        }),
+      ],
+    });
+    expect((await send("erika+praxis@example.de"))._getStatusCode()).toBe(200);
+    expect(sendMail).toHaveBeenCalledTimes(1);
   });
 });

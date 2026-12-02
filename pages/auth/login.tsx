@@ -56,6 +56,11 @@ const SignIn: NextPageWithLayout<LoginProps> = () => {
       if (res.status === 404) {
         setError("der user ist nicht zu finden ");
       }
+      if (res.status === 429) {
+        setError(
+          "Es wurde gerade schon ein Link verschickt. Bitte prüfe dein Postfach oder versuche es in einer Minute erneut."
+        );
+      }
       if (res.ok) {
         router.push(`/${authRoutes.pages.checkMail}`);
       }

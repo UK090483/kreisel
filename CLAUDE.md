@@ -27,7 +27,7 @@ cd studio && npm run dev      # Sanity Studio locally
 cd studio && npm run deploy   # runs Studio jest tests first (predeploy), then sanity deploy
 ```
 
-Env vars needed by the app: `SANITY_PROJECT_ID`, `SANITY_PROJECT_DATASET`, `SANITY_API_TOKEN` (preview/write client), plus email and session secrets typed in `env.d.ts` (`EMAIL_SERVER_*`, `EMAIL_FROM`, `AUTH_SECRET`, `IRONSESSION_PASSWORD`). Studio uses `SANITY_STUDIO_*` (see `studio/env.d.ts`). Local values live in `.env.local`. `.env.development.local` (root and `studio/`, git-ignored) points `next dev` / `sanity dev` at the `development` dataset; builds and deploys use `production`. The preview link needs `SANITY_STUDIO_PREVIEW_SECRET` (studio) to equal `SANITY_PREVIEW_SECRET` (app).
+Env vars needed by the app: `SANITY_PROJECT_ID`, `SANITY_PROJECT_DATASET`, `SANITY_API_TOKEN` (preview/write client), `SANITY_WEBHOOK_SECRET` (must match the secret of the Sanity webhook that calls `/api/sanityUpdate`; unsigned or missing → rejected), plus email and session secrets typed in `env.d.ts` (`EMAIL_SERVER_*`, `EMAIL_FROM`, `AUTH_SECRET`, `IRONSESSION_PASSWORD`). Studio uses `SANITY_STUDIO_*` (see `studio/env.d.ts`). Local values live in `.env.local`. `.env.development.local` (root and `studio/`, git-ignored) points `next dev` / `sanity dev` at the `development` dataset; builds and deploys use `production`. The preview link needs `SANITY_STUDIO_PREVIEW_SECRET` (studio) to equal `SANITY_PREVIEW_SECRET` (app).
 
 CI (`.github/workflows`): Jest and Cypress component tests on every push; Cypress e2e runs against the Vercel preview URL on successful deployment; a scheduled job exports the Sanity dataset to S3.
 

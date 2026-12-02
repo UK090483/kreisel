@@ -28,6 +28,14 @@ test.describe("removed endpoints", () => {
   }
 });
 
+test("unsigned sanity webhook is not processed", async ({ request }) => {
+  const res = await request.post("/api/sanityUpdate", {
+    data: { before: null, after: { _type: "member", name: "x" } },
+  });
+  // 500 when SANITY_WEBHOOK_SECRET is missing locally, 401 otherwise
+  expect([401, 500]).toContain(res.status());
+});
+
 test.describe("logged out", () => {
   test("profile redirects to login", async ({ page }) => {
     await page.goto("/profile");
@@ -77,6 +85,18 @@ test.describe("login", () => {
     await page.locator("button[type='submit']").click();
     await expect(page).toHaveURL(/\/auth\/checkMail/);
     expect(sentEmail).toBe("Erika+Praxis@Example.de");
+  });
+
+  test("login form explains the mail throttle", async ({ page }) => {
+    await page.route("**/api/auth/sendMagicLink*", (route) =>
+      route.fulfill({ status: 429, json: {} })
+    );
+    await page.goto("/auth/login");
+    await page.locator("#email").fill(testMember.email);
+    await page.locator("button[type='submit']").click();
+    await expect(
+      page.getByText("Es wurde gerade schon ein Link verschickt")
+    ).toBeVisible();
   });
 
   test("one time password works exactly once", async ({ page }) => {

@@ -207,6 +207,13 @@ const adminFields = [
     readOnly: true,
   },
   {
+    // set by /api/auth/sendMagicLink to throttle login mails
+    name: "lastMagicLinkAt",
+    title: "Letzter Login-Link",
+    type: "datetime",
+    readOnly: true,
+  },
+  {
     name: "oneTimePassword",
     title: "One Time Password",
     type: "slug",
