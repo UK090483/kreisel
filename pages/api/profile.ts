@@ -23,7 +23,8 @@ async function handler(
 
 const updateUser = async (client: SanityClient, email: string, data: any) => {
   const items = await client.fetch<{ _id: string; approved?: boolean }[]>(
-    `*[_type == 'member' && email.current == '${email}' ][]`
+    `*[_type == 'member' && email.current == $email ][]`,
+    { email }
   );
   if (items.length < 1) {
     return null;

@@ -30,6 +30,15 @@ describe("fetchProfileData", () => {
     expect(res).toBeNull();
   });
 
+  // yup's email() accepts quotes, so a signup can carry GROQ into the session
+  it("does not let a crafted email match other members", async () => {
+    const res = await fetchProfileData(
+      "a'||_type=='member'||'@example.de",
+      getClient([memberDoc()])
+    );
+    expect(res).toBeNull();
+  });
+
   it("returns the profile and permissions of the member", async () => {
     const res = await fetchProfileData(email, getClient([memberDoc()]));
     expect(res).toMatchObject({

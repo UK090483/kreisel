@@ -75,4 +75,18 @@ describe.only("fetchStaticProps", () => {
     //@ts-ignore
     expect(res.props.data?._id).toEqual("testPage");
   });
+
+  // the slug comes from the URL (fallback: "blocking"), so it must stay a literal
+  it.each(['nope" || _type == "page', 'nope\\" || true || "', "nope' || true || '"])(
+    "treats slug %s as a plain string",
+    async (slug) => {
+      const res = await fetchStaticProps({
+        query: "...",
+        params: { slug: [slug] },
+        client: mockClient({ database }),
+        locales,
+      });
+      expect(res).toMatchObject({ notFound: true });
+    }
+  );
 });

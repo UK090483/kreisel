@@ -42,7 +42,8 @@ async function uploadImageBlob(blob: File | Buffer, client: SanityClient) {
 
 const updateUser = async (client: SanityClient, email: string, data: any) => {
   const items = await client.fetch<{ _id: string; approved?: boolean }[]>(
-    `*[_type == 'member' && email.current == '${email}' ][]`
+    `*[_type == 'member' && email.current == $email ][]`,
+    { email }
   );
   const _data = { ...data };
   if (items.length < 1) {
@@ -73,7 +74,7 @@ export const DELETE = async (req: NextRequest, res: NextResponse) => {
 const eraseImage = async (client: SanityClient, email: string) => {
   const items = await client.fetch<
     { _id: string; approved?: boolean; image?: { asset?: { _ref?: string } } }[]
-  >(`*[_type == 'member' && email.current == '${email}' ][]`);
+  >(`*[_type == 'member' && email.current == $email ][]`, { email });
 
   if (items.length < 1) {
     return null;

@@ -102,6 +102,21 @@ test.describe("profile status", () => {
     await expect(page.locator('input[type="file"]')).toHaveCount(0);
   });
 
+  test("a crafted session email cannot read another member's profile", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await createTestMember();
+    // passes yup's email(); used to break out of the GROQ string literal
+    await context.addCookies([
+      await sessionCookie(baseURL!, { email: "a'||_type=='member'||'@x.de" }),
+    ]);
+    await page.goto("/profile");
+    await expect(page.locator("h1")).toHaveText("Dein Kreisel Profil");
+    await expect(page.locator("#firstName")).toHaveCount(0);
+  });
+
   test("approved member sees the status and can open the member area", async ({
     page,
     context,

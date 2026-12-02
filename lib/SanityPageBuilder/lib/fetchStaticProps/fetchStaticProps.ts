@@ -26,14 +26,19 @@ async function fetchStaticProps<P>(
 
   const type = pageType === "person" ? "person" : "page";
 
-  const localizedQuery = (slug: string) =>
-    Object.keys(locales).reduce((acc, item) => {
+  // the slug comes from the URL, and the query string is also handed to the
+  // preview client, so inline it as an escaped literal instead of a param.
+  // JSON string literals are valid GROQ string literals.
+  const localizedQuery = (slug: string) => {
+    const literal = JSON.stringify(slug);
+    return Object.keys(locales).reduce((acc, item) => {
       //@ts-ignore
       if (!locales[item].isDefault) {
-        return `${acc} || slug_${item}.current == "${slug}"`;
+        return `${acc} || slug_${item}.current == ${literal}`;
       }
       return acc;
-    }, `slug.current == "${slug}"`);
+    }, `slug.current == ${literal}`);
+  };
 
   const filter = slug
     ? `_type == "${type}" && (${localizedQuery(slug)})`

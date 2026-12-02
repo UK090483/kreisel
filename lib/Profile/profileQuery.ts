@@ -51,13 +51,14 @@ export const fetchProfileData = async (email: string, client: SanityClient) => {
     profileImage?: string | null;
     inReview?: boolean;
   } | null>(
-    `*[_type == "member" && email.current == '${email}' ][0]{
+    `*[_type == "member" && email.current == $email ][0]{
      'profile':{${profileQuery}},
      'profileImage': image.asset-> url + '?w=300' ,
       allowMember,
       allowProfile,
       'inReview':_id in path("drafts.**")
-    }`
+    }`,
+    { email }
   );
 
   if (!fetchResult) return null;
