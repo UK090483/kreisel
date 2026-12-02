@@ -3,61 +3,67 @@ import { getUser } from "@lib/Auth/IronSession/IronSession";
 import { NextResponse, NextRequest } from "next/server";
 import { SanityClient } from "@sanity/client";
 
+// same types the upload input accepts
+const allowedTypes = ["image/png", "image/jpeg", "image/webp"];
+const maxBytes = 1_000_000;
+
+type MemberDoc = {
+  _id: string;
+  _type: string;
+  allowProfile?: boolean;
+  image?: { asset?: { _ref?: string } };
+};
+
+const error = (message: string, status: number) =>
+  NextResponse.json({ error: message }, { status });
+
 // eslint-disable-next-line import/no-unused-modules
 export const POST = async (req: NextRequest, res: NextResponse) => {
   const user = await getUser(req, res);
 
   if (!user || !user.email) {
-    return NextResponse.json({ ok: true, status: 401 });
+    return error("unauthorized", 401);
+  }
+
+  const items = await getMemberDocs(previewClient, user.email);
+  const original = items.find((i) => !i._id.startsWith("drafts"));
+  // only approved profiles show an image, don't collect assets for others
+  if (!original?.allowProfile) {
+    return error("profile not allowed", 403);
   }
 
   const formData = await req.formData();
-  const file = formData.get("file") as File;
-  if (!file) {
-    return NextResponse.json({ error: "No files received." }, { status: 500 });
+  const file = formData.get("file");
+  if (!(file instanceof Blob)) {
+    return error("No files received.", 400);
   }
 
-  const fileSize = file.size / 100_00_00;
-
-  if (fileSize > 1) {
-    return NextResponse.json(
-      { error: "File to Big max 1mb allowed" },
-      { status: 500 }
-    );
+  if (!allowedTypes.includes(file.type)) {
+    return error("only png, jpeg or webp images are allowed", 415);
   }
-  const imageResult = await uploadImageBlob(file, previewClient);
 
-  await updateUser(previewClient, user.email, {
-    image: {
-      _type: "reference",
-      asset: { _ref: imageResult._id, _type: "reference" },
-    },
-  });
-  return NextResponse.json({ ok: true, status: 200 });
-};
-
-async function uploadImageBlob(blob: File | Buffer, client: SanityClient) {
-  return await client.assets.upload("image", blob);
-}
-
-const updateUser = async (client: SanityClient, email: string, data: any) => {
-  const items = await client.fetch<{ _id: string; approved?: boolean }[]>(
-    `*[_type == 'member' && email.current == $email ][]`,
-    { email }
-  );
-  const _data = { ...data };
-  if (items.length < 1) {
-    return null;
+  if (file.size > maxBytes) {
+    return error("File to Big max 1mb allowed", 413);
   }
-  const original = items.find((i) => !i._id.startsWith("drafts"));
 
-  if (original) {
-    client
-      .transaction()
-      .createOrReplace({ ...original, ..._data, _id: "drafts." + original._id })
-      .patch(client.patch(original._id).set({ approved: false }))
-      .commit();
-  }
+  const imageResult = await previewClient.assets.upload("image", file);
+
+  // keep pending profile edits: build on the draft when there is one
+  const draft = items.find((i) => i._id.startsWith("drafts"));
+  await previewClient
+    .transaction()
+    .createOrReplace({
+      ...(draft ?? original),
+      image: {
+        _type: "image",
+        asset: { _ref: imageResult._id, _type: "reference" },
+      },
+      _id: "drafts." + original._id,
+    })
+    .patch(previewClient.patch(original._id).set({ approved: false }))
+    .commit();
+
+  return NextResponse.json({ ok: true });
 };
 
 // eslint-disable-next-line import/no-unused-modules
@@ -65,30 +71,33 @@ export const DELETE = async (req: NextRequest, res: NextResponse) => {
   const user = await getUser(req, res);
 
   if (!user || !user.email) {
-    return NextResponse.json({ ok: true, status: 401 });
+    return error("unauthorized", 401);
   }
   await eraseImage(previewClient, user.email);
-  return NextResponse.json({ ok: true, status: 200 });
+  return NextResponse.json({ ok: true });
 };
 
-const eraseImage = async (client: SanityClient, email: string) => {
-  const items = await client.fetch<
-    { _id: string; approved?: boolean; image?: { asset?: { _ref?: string } } }[]
-  >(`*[_type == 'member' && email.current == $email ][]`, { email });
+const getMemberDocs = (client: SanityClient, email: string) =>
+  client.fetch<MemberDoc[]>(
+    `*[_type == 'member' && email.current == $email ][]`,
+    { email }
+  );
 
-  if (items.length < 1) {
-    return null;
-  }
+const eraseImage = async (client: SanityClient, email: string) => {
+  const items = await getMemberDocs(client, email);
+
   const original = items.find((i) => !i._id.startsWith("drafts"));
   const draft = items.find((i) => i._id.startsWith("drafts"));
+  const target = draft ?? original;
+  const assetId = target?.image?.asset?._ref;
 
-  if (draft && draft?.image?.asset?._ref) {
-    await client.patch(draft._id).unset(["image"]).commit();
-    await client.delete(draft.image.asset._ref);
+  if (!target || !assetId) {
+    return;
   }
 
-  if (!draft && original?.image?.asset?._ref) {
-    await client.patch(original._id).unset(["image"]).commit();
-    await client.delete(original.image.asset._ref);
-  }
+  await client.patch(target._id).unset(["image"]).commit();
+
+  // the published document may still reference the asset until the draft
+  // is approved; Sanity refuses to delete it then, which is fine
+  await client.delete(assetId).catch(() => undefined);
 };
