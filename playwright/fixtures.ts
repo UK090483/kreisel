@@ -30,7 +30,10 @@ export const deleteTestMember = () =>
     .commit();
 
 // same cookie the login routes set via iron-session
-export const sessionCookie = async (baseURL: string) => ({
+export const sessionCookie = async (
+  baseURL: string,
+  user: Record<string, unknown> = {}
+) => ({
   name: "session/kreisel",
   value: await sealData(
     {
@@ -39,9 +42,17 @@ export const sessionCookie = async (baseURL: string) => ({
         email: testMember.email,
         member: true,
         profile: true,
+        ...user,
       },
     },
     { password: sessionPassword }
   ),
   url: baseURL,
 });
+
+// the link sendMagicLink mails, without going through a mailbox
+export const magicLink = async (email = testMember.email) =>
+  `/api/auth/magicLogin?seal=${await sealData(
+    { email, created_at: Date.now() },
+    { password: sessionPassword }
+  )}`;

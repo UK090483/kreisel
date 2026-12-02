@@ -2,6 +2,6 @@ Rechnung schreiben
 
 - [x] Kommt jetzt noch der Punkt AD(H)S. (Genau so geschrieben !?) — 709387e
 - [ ] mail wenn user freigeschaltet wird
-- [ ] Save button missing ( sometimes )
+- [x] Save button missing ( sometimes ) — 52d2d91
 - [ ] pagination
 - [x] datum im footer — 609674c

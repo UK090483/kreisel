@@ -1,4 +1,3 @@
-import { AuthData } from "@lib/ApiMiddleWare/AuthMiddleware";
 import { schema } from "lib/Profile/validation";
 import { previewClient } from "@services/SanityService/sanity.server";
 import { sessionOptions } from "@lib/Auth/IronSession/IronSession";
@@ -7,7 +6,7 @@ import { withIronSessionApiRoute } from "iron-session/next";
 import type { NextApiRequest, NextApiResponse } from "next";
 
 async function handler(
-  req: NextApiRequest & AuthData,
+  req: NextApiRequest,
   res: NextApiResponse<any>
 ) {
   const email = req.session.user?.email;
