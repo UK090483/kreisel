@@ -1,9 +1,9 @@
 import { TherapistResult } from "./therapist.query";
+import listHref from "./listHref";
 import Typo from "components/Atoms/Typography/Typography";
 
 import SanityImage from "PageBuilder/Image/frontend/SanityImage";
 import { focusOptions, degreeOptions } from "lib/Profile/Fields";
-import Link from "next/link";
 import { useRouter } from "next/router";
 import * as React from "react";
 import * as Dialog from "@radix-ui/react-dialog";
@@ -16,38 +16,40 @@ interface IOverlayProps {
 const Overlay: React.FunctionComponent<IOverlayProps> = (props) => {
   const { therapist, items } = props;
 
-  const { query } = useRouter();
-
-  // useLockBodyScroll();
-
-  const baseUrl =
-    query.slug && Array.isArray(query.slug)
-      ? query.slug.map((i) => i.trim()).join("/")
-      : "";
+  const router = useRouter();
 
   const item = React.useMemo(() => {
     return items.find((i) => i._id === therapist);
   }, [therapist, items]);
 
+  const close = () =>
+    router.push(listHref(router.query), undefined, {
+      scroll: false,
+      shallow: true,
+    });
+
   return (
-    <Dialog.Root open={true}>
+    <Dialog.Root open={true} onOpenChange={(open) => !open && close()}>
       <Dialog.Portal>
         <Dialog.Overlay className="bg-white opacity-50 z-50 data-[state=open]:animate-overlayShow fixed inset-0" />
-        <Dialog.Content className="overflow-auto z-50 data-[state=open]:animate-contentShow fixed top-[40px] md:top-[50%] left-[50%] max-h-[calc(85vh-75px)] md:max-h-[85vh] w-[90vw] max-w-[950px] translate-x-[-50%] md:translate-y-[-50%] rounded-[6px] bg-white p-[25px] shadow-[hsl(206_22%_7%_/_35%)_0px_10px_38px_-10px,_hsl(206_22%_7%_/_20%)_0px_10px_20px_-15px] focus:outline-none">
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="overflow-auto z-50 data-[state=open]:animate-contentShow fixed top-[40px] md:top-[50%] left-[50%] max-h-[calc(85vh-75px)] md:max-h-[85vh] w-[90vw] max-w-[950px] translate-x-[-50%] md:translate-y-[-50%] rounded-[6px] bg-white p-[25px] shadow-[hsl(206_22%_7%_/_35%)_0px_10px_38px_-10px,_hsl(206_22%_7%_/_20%)_0px_10px_20px_-15px] focus:outline-none"
+        >
           <div className=" ">
-            <Link
-              passHref
-              href={{ pathname: baseUrl, query: {} }}
-              scroll={false}
-              shallow={true}
-              className=" absolute top-2 right-2 flex h-5 w-5 items-center justify-center rounded-full bg-primary md:h-10 md:w-10 "
+            <Dialog.Close
+              aria-label="Schließen"
+              className=" absolute top-2 right-2 flex h-11 w-11 items-center justify-center rounded-full bg-primary "
             >
               x
-            </Link>
+            </Dialog.Close>
 
-            <Typo bold variant="h4" as="h2">{`${
-              item?.title ? item?.title : ""
-            } ${item?.firstName} ${item?.name}`}</Typo>
+            {/* same look as <Typo bold variant="h4" />, Typo can not take the id radix sets */}
+            <Dialog.Title className="pb-[0.6em] pr-12 font-header text-base font-bold sm:text-2xl">
+              {[item?.title, item?.firstName, item?.name]
+                .filter(Boolean)
+                .join(" ")}
+            </Dialog.Title>
 
             {item?.image && <SanityImage src={item.image} width={150} />}
 
@@ -107,7 +109,9 @@ const Overlay: React.FunctionComponent<IOverlayProps> = (props) => {
             <InfoItem title="Praxis" data={item?.practice} />
             <InfoItem title="Adresse">
               <Typo space={false}>{item?.street}</Typo>
-              <Typo>{item?.zipCode + " " + item?.city}</Typo>
+              <Typo>
+                {[item?.zipCode, item?.city].filter(Boolean).join(" ")}
+              </Typo>
             </InfoItem>
           </div>
         </Dialog.Content>

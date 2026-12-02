@@ -1,3 +1,4 @@
+import pageRange from "./pageRange";
 import * as React from "react";
 
 interface IPaginationProps {
@@ -14,22 +15,18 @@ const Pagination: React.FunctionComponent<IPaginationProps> = (props) => {
   const hasNext = page < chunks;
   const hasPrev = page > 1;
 
-  const prev = () => {
-    // eslint-disable-next-line no-unused-expressions
-    hasPrev && onChange(page - 1);
-  };
-  const next = () => {
-    // eslint-disable-next-line no-unused-expressions
-    hasNext && onChange(page + 1);
-  };
+  if (chunks <= 1) return null;
 
   return (
-    <div className="flex flex-col items-center my-12">
+    <nav aria-label="Seiten" className="my-12 flex flex-col items-center">
       <div className="flex text-black">
         <button
-          onClick={prev}
-          className={`h-8 w-8 ml-1 flex justify-center items-center  cursor-pointer ${
-            hasPrev ? "opacity-100" : "opacity-40"
+          type="button"
+          aria-label="Vorherige Seite"
+          disabled={!hasPrev}
+          onClick={() => onChange(page - 1)}
+          className={`ml-1 flex h-8 w-8 items-center justify-center ${
+            hasPrev ? "cursor-pointer opacity-100" : "opacity-40"
           }`}
         >
           <svg
@@ -42,26 +39,39 @@ const Pagination: React.FunctionComponent<IPaginationProps> = (props) => {
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="feather feather-chevron-left w-6 h-6"
+            className="feather feather-chevron-left h-6 w-6"
           >
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
         </button>
         <div className="flex h-8 font-medium ">
-          {new Array(chunks).fill("a").map((_i, index) => (
-            <Item
-              onClick={() => onChange(index + 1)}
-              active={page === index + 1}
-              key={index}
-            >
-              {index + 1 + ""}
-            </Item>
-          ))}
+          {pageRange(page, chunks).map((item, index) =>
+            item === "gap" ? (
+              <span
+                key={`gap-${index}`}
+                aria-hidden="true"
+                className="flex w-8 items-center justify-center"
+              >
+                …
+              </span>
+            ) : (
+              <Item
+                onClick={() => onChange(item)}
+                active={page === item}
+                key={item}
+              >
+                {item + ""}
+              </Item>
+            )
+          )}
         </div>
         <button
-          onClick={next}
-          className={`h-8 w-8 ml-1 flex justify-center items-center  cursor-pointer ${
-            hasNext ? "opacity-100" : "opacity-40"
+          type="button"
+          aria-label="Nächste Seite"
+          disabled={!hasNext}
+          onClick={() => onChange(page + 1)}
+          className={`ml-1 flex h-8 w-8 items-center justify-center ${
+            hasNext ? "cursor-pointer opacity-100" : "opacity-40"
           }`}
         >
           <svg
@@ -74,13 +84,13 @@ const Pagination: React.FunctionComponent<IPaginationProps> = (props) => {
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="feather feather-chevron-right w-6 h-6                    "
+            className="feather feather-chevron-right h-6 w-6"
           >
             <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
         </button>
       </div>
-    </div>
+    </nav>
   );
 };
 
@@ -93,13 +103,16 @@ const Item: React.FC<{
 }> = (props) => {
   const { children, active, onClick } = props;
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
-      className={`w-8 flex rounded-full justify-center items-center cursor-pointer leading-5 transition duration-150 ease-in ${
+      aria-current={active ? "page" : undefined}
+      aria-label={`Seite ${children}`}
+      className={`flex w-8 cursor-pointer items-center justify-center rounded-full leading-5 transition duration-150 ease-in ${
         active ? "bg-primary-light" : ""
       }`}
     >
       {children}
-    </div>
+    </button>
   );
 };

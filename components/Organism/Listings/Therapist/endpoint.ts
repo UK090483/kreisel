@@ -8,8 +8,9 @@ import type { NextApiRequest, NextApiResponse } from "next";
 export const getHandler = () => {
   return async function handler(req: NextApiRequest, res: NextApiResponse) {
     res.setHeader("Cache-Control", "s-maxage=1, stale-while-revalidate");
+    // members without zip code go last instead of first
     const member = await previewClient.fetch<{ _id: string }[]>(
-      `*[_type == "member" && show == true && !(_id in path("drafts.**")) ]| order(zipCode asc){${therapistQuery}}`
+      `*[_type == "member" && show == true && !(_id in path("drafts.**")) ]| order(select(coalesce(zipCode, "") == "" => 1, 0) asc, zipCode asc){${therapistQuery}}`
     );
 
     res.status(200).json({

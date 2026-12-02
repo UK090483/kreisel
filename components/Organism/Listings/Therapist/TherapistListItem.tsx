@@ -1,4 +1,5 @@
 import Avatar from "./Avatar";
+import listHref from "./listHref";
 import Typo from "components/Atoms/Typography/Typography";
 import { ImageSrc } from "components/Atoms/Image";
 import Link from "components/Atoms/Link";
@@ -19,19 +20,13 @@ interface ITherapistListItemProps {
 const TherapistListItem: React.FC<ITherapistListItemProps> = (props) => {
   const { firstName, name, city, zipCode, description, _id, image } = props;
 
-  const r = useRouter();
-  const { query, asPath } = r;
-
-  const baseUrl =
-    query.slug && Array.isArray(query.slug)
-      ? query.slug.map((i) => i.trim()).join("/")
-      : "";
+  const { query } = useRouter();
 
   return (
     <li className={`mb-2 w-full rounded-theme p-0.5`}>
       <Link
-        //@ts-ignore
-        href={{ pathname: "/" + baseUrl, query: { therapist: _id } }}
+        //@ts-ignore next/link takes the object, the Link atom only types string
+        href={listHref(query, _id)}
         scroll={false}
         shallow={true}
         className=" flex w-full items-center rounded-theme hover:bg-grey-light "
