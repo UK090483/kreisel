@@ -48,6 +48,9 @@ const ProfileForm: React.FunctionComponent<IProfileFormProps> = (props) => {
   const hasDirtyFields = Object.keys(dirtyFields).length > 0;
   const wantsPublicProfile = watch("wantsPublicProfile");
   const canSubmit = hasDirtyFields && isValid;
+  // stored data can already be invalid (e.g. edited in the Studio), so the
+  // button must stay visible and explain why saving is blocked
+  const hasBlockingErrors = hasDirtyFields && !isValid;
 
   const showAnnouncement =
     !profile?.name &&
@@ -188,13 +191,24 @@ const ProfileForm: React.FunctionComponent<IProfileFormProps> = (props) => {
               </>
             )}
 
+            {hasBlockingErrors && (
+              <div
+                id="formInvalidHint"
+                role="alert"
+                className="fixed bottom-20 z-50 mx-auto w-screen max-w-xs rounded-lg bg-white px-4 py-2 text-center text-sm shadow"
+              >
+                Bitte korrigiere die markierten Felder, um zu speichern.
+              </div>
+            )}
+
             <Button
               type="submit"
               className={clsx(
                 "fixed bottom-8 z-50  mx-auto flex w-screen max-w-xs items-center justify-center gap-4",
                 {
-                  "opacity-0 ": !canSubmit,
+                  "invisible opacity-0": !hasDirtyFields,
                   "bg-green-500 opacity-100": canSubmit,
+                  "bg-grey opacity-100": hasBlockingErrors,
                 }
               )}
             >

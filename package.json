@@ -14,6 +14,7 @@
     "waitAndTest": "wait-on http://localhost:3000 && npm run cypress:run",
     "lint": "next lint --fix",
     "test": "jest --coverage",
+    "test:e2e": "playwright test",
     "cypress:open": "cypress open",
     "cypress:run": "cypress run",
     "cypress:run:live": "CYPRESS_BASE_URL=https://kreisel.vercel.app/ cypress run --headed ",
@@ -94,6 +95,9 @@
   },
   "devDependencies": {
     "@cypress/code-coverage": "^3.10.4",
+    "@next/env": "14.1.0",
+    "@playwright/test": "^1.65.2",
+    "@sanity-labs/client-fake-for-test": "^0.35.0",
     "@tailwindcss/aspect-ratio": "^0.4.2",
     "@tailwindcss/forms": "^0.5.3",
     "@tailwindcss/line-clamp": "^0.4.4",

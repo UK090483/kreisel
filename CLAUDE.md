@@ -21,6 +21,7 @@ pnpm cypress:component        # Cypress component tests (headless)
 pnpm cypress:open:component   # Cypress component tests (interactive)
 pnpm cypress:run              # Cypress e2e against http://localhost:3000 (start the app first)
 pnpm exec cypress run --component --spec cypress/component/Button.cy.tsx   # single component spec
+pnpm test:e2e                 # Playwright e2e (playwright/); starts its own `next dev` on :3100, refuses the production dataset, creates/deletes its own test member
 
 cd studio && npm run dev      # Sanity Studio locally
 cd studio && npm run deploy   # runs Studio jest tests first (predeploy), then sanity deploy
@@ -71,5 +72,6 @@ Because the Studio bundles `../PageBuilder`, `studio/sanity.cli.ts` dedupes `rea
 - Path aliases (tsconfig + `jest.config.js` `moduleNameMapper`): `@services/*`, `@lib/*`, plus bare `components/`, `lib/`, `hooks/`, `pages/`, `PageBuilder/` from the repo root. When adding an alias, update both files.
 - ESLint enforces `import/order`, `unused-imports/no-unused-imports` and warns on `import/no-unused-modules`; files whose exports are consumed by Next/Sanity (pages, configs) carry `/* eslint-disable import/no-unused-modules */`.
 - Styling: Tailwind (with `prettier-plugin-tailwindcss` class sorting).
-- Jest ignores `studio/` and `cypress/`; the Sanity client is mocked in `__mocks__/@sanity/client.tsx`, and `next.config.js` stubs the client when `NODE_ENV=test`.
+- Jest ignores `studio/`, `cypress/` and `playwright/`; the Sanity client is auto-mocked in `__mocks__/@sanity/client.tsx`, and `next.config.js` stubs the client when `NODE_ENV=test`. For query/data logic prefer `@sanity-labs/client-fake-for-test` (in-memory GROQ via groq-js) with `jest.unmock("@sanity/client")`, see `lib/Profile/profileQuery.test.ts`.
+- New end-to-end tests go to Playwright (`playwright/`); the Cypress suite is legacy.
 - UI copy and Studio labels are in German.

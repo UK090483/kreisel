@@ -55,3 +55,10 @@ yarn-error.log*
 
 # sanity
 studio/dist
+
+studio/prod.tar.gz
+
+# playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/

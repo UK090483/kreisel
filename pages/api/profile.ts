@@ -17,7 +17,7 @@ async function handler(
     return res.status(500).json({ message: "email missing" });
   }
 
-  updateUser(previewClient, email, data);
+  await updateUser(previewClient, email, data);
 
   res.status(200).json({ data });
 }

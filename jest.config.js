@@ -36,6 +36,7 @@ const oldJest = {
     "<rootDir>/node_modules/",
     "<rootDir>/.next/",
     "<rootDir>/studio/",
+    "<rootDir>/playwright/",
     "testPrepare.ts",
     "<rootDir>/next.config.js",
   ],
