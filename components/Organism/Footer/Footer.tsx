@@ -18,7 +18,7 @@ const Footer: React.FC<FooterProps> = ({ contact, info }) => {
         bgColor="primary-xLight"
         className="flex items-center justify-center gap-4 px-8 py-4 text-sm"
       >
-        KREISEL e.V. © 2023
+        KREISEL e.V. © {new Date().getFullYear()}
       </Section>
     </footer>
   );
