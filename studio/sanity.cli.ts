@@ -13,6 +13,15 @@ export default defineCliConfig({
 
       resolve: {
         ...prevConfig.resolve,
+        // ../PageBuilder would otherwise resolve these from the root node_modules
+        dedupe: [
+          ...(prevConfig.resolve?.dedupe ?? []),
+          "react",
+          "react-dom",
+          "react-icons",
+          "styled-components",
+          "sanity",
+        ],
         alias: {
           ...prevConfig.resolve?.alias,
           "@": __dirname,

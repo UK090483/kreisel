@@ -1,18 +1,20 @@
 import { resolveProductionUrlDocument } from "./resolveProductionUrl";
 import { MdSettings } from "react-icons/md";
-import { StructureResolver, DefaultDocumentNodeResolver } from "sanity/desk";
-import Iframe, { IframeOptions } from "sanity-plugin-iframe-pane";
+import type {
+  StructureResolver,
+  DefaultDocumentNodeResolver,
+} from "sanity/structure";
+import { Iframe, type IframeOptions } from "sanity-plugin-iframe-pane";
 import { uuid } from "@sanity/uuid";
-import { ComposeIcon } from "@sanity/icons";
+import { ComposeIcon } from "@sanity/icons/Compose";
 
 const isLocal = window.location.hostname === "localhost";
 //const isLocal = false;
 
 const iframeOptions: IframeOptions = {
-  url: (doc) => resolveProductionUrlDocument(doc),
+  url: (doc) => (doc ? resolveProductionUrlDocument(doc) : undefined),
   defaultSize: "mobile",
   reload: {
-    revision: false,
     button: false,
   },
 };

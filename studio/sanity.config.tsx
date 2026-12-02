@@ -5,15 +5,15 @@ import { resolveActions } from "./parts/resolveActions";
 import { resolveBadges } from "./parts/resolveBadges";
 import schema from "../PageBuilder/schema";
 import { defineConfig } from "sanity";
-import { deskTool } from "sanity/desk";
+import { structureTool } from "sanity/structure";
 import { documentListWidget } from "sanity-plugin-dashboard-widget-document-list";
 import { dashboardTool, projectUsersWidget } from "@sanity/dashboard";
+import { vercelWidget } from "sanity-plugin-dashboard-widget-vercel";
 // eslint-disable-next-line import/no-unresolved
 // import { theme } from "https://themer.sanity.build/api/hues?primary=f9de83";
 
 import { media } from "sanity-plugin-media";
 import { visionTool } from "@sanity/vision";
-import { vercelDeployTool } from "sanity-plugin-vercel-deploy";
 // *[_type == 'page' && content[].content[].children[].text match "lorem"  ]
 // eslint-disable-next-line import/no-unused-modules
 export default defineConfig({
@@ -24,11 +24,12 @@ export default defineConfig({
   projectId: process.env.SANITY_STUDIO_PROJECT_ID,
   dataset: process.env.SANITY_STUDIO_DATASET,
   plugins: [
-    deskTool({ structure, defaultDocumentNode }),
+    structureTool({ structure, defaultDocumentNode }),
     media(),
     ...(process.env.NODE_ENV === "development" ? [visionTool()] : []),
     dashboardTool({
       widgets: [
+        vercelWidget({ layout: { width: "full" } }),
         projectUsersWidget(),
         documentListWidget({
           title: "Mitglieder",
@@ -48,7 +49,6 @@ export default defineConfig({
         }),
       ],
     }),
-    vercelDeployTool(),
   ],
   schema: {
     types: schema,

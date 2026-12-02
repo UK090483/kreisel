@@ -1,5 +1,8 @@
 import { resolveActions } from "./resolveActions";
-import { DocumentActionComponent, DocumentActionsContext } from "sanity";
+import type { DocumentActionComponent, DocumentActionsContext } from "sanity";
+
+// sanity is ESM-only, keep it out of the CJS jest run
+jest.mock("sanity", () => ({ useDocumentOperation: jest.fn() }));
 
 const mitgliederPageId = "84c459c1-6443-45ec-b8be-131441a8efd4";
 const mitgliederPageTypeId = "bc359bcc-db23-4283-bc9f-591e3a9f44a3";
