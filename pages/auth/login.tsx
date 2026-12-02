@@ -45,10 +45,13 @@ const SignIn: NextPageWithLayout<LoginProps> = () => {
 
   const onSubmit: SubmitHandler<Inputs> = async (data) => {
     try {
-      const res = await fetch(`/api/auth/sendMagicLink?email=${data.email}`, {
-        method: "post",
-        body: JSON.stringify({ email: data.email }),
-      });
+      const res = await fetch(
+        `/api/auth/sendMagicLink?email=${encodeURIComponent(data.email)}`,
+        {
+          method: "post",
+          body: JSON.stringify({ email: data.email }),
+        }
+      );
 
       if (res.status === 404) {
         setError("der user ist nicht zu finden ");

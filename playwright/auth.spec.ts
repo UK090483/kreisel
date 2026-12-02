@@ -57,6 +57,28 @@ test.describe("login", () => {
     await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
   });
 
+  test("magic link works when the email was typed in other case", async ({
+    page,
+  }) => {
+    await createTestMember();
+    await page.goto(await magicLink(testMember.email.toUpperCase()));
+    await expect(signOut(page)).toBeVisible();
+  });
+
+  test("login form sends the email url-encoded", async ({ page }) => {
+    // fulfilled here, so no mail goes out
+    let sentEmail: string | null = null;
+    await page.route("**/api/auth/sendMagicLink*", (route) => {
+      sentEmail = new URL(route.request().url()).searchParams.get("email");
+      return route.fulfill({ status: 200, json: { ok: true } });
+    });
+    await page.goto("/auth/login");
+    await page.locator("#email").fill("Erika+Praxis@Example.de");
+    await page.locator("button[type='submit']").click();
+    await expect(page).toHaveURL(/\/auth\/checkMail/);
+    expect(sentEmail).toBe("Erika+Praxis@Example.de");
+  });
+
   test("one time password works exactly once", async ({ page }) => {
     const password = `e2e-${Date.now()}`;
     await createTestMember({

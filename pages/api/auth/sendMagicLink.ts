@@ -3,6 +3,7 @@ import {
   getUserByEmail,
   sessionOptions,
   baseUrl,
+  normalizeEmail,
 } from "@lib/Auth/IronSession/IronSession";
 import sendMail, { templates } from "@lib/Email/sendMail";
 import { NextApiRequest, NextApiResponse } from "next";
@@ -13,10 +14,11 @@ export default async function sendMagicLinkRoute(
   req: NextApiRequest,
   res: NextApiResponse
 ) {
-  const email = typeof req.query.email === "string" && req.query.email;
+  const email =
+    typeof req.query.email === "string" && normalizeEmail(req.query.email);
 
   if (!email) {
-    throw new Error("Email ist not defined");
+    return res.status(400).send({});
   }
 
   const user = await getUserByEmail({ email });

@@ -21,6 +21,9 @@ export const sessionOptions: IronSessionOptions = {
 
 export const TTL_IN_MINUTES_MAGIC_LINK = 60;
 
+// member emails are stored lowercase (see createNewUser)
+export const normalizeEmail = (email: string) => email.trim().toLowerCase();
+
 export const eraseOneTimePassword = async ({ email }: { email: string }) => {
   if (email) {
     const { _id } = await previewClient.fetch<{ _id: string }>(
@@ -41,6 +44,7 @@ export const getUserByEmail = async ({
   email: string;
   password?: string;
 }) => {
+  email = normalizeEmail(email);
   if (password) {
     return await previewClient.fetch<User>(
       `*[_type == '${memberType}' && email.current == $email && oneTimePassword.current == $password ][0]{'member':allowMember,'profile':allowProfile, 'email':email.current}`,

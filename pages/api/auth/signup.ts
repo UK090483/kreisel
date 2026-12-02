@@ -5,6 +5,7 @@ import {
   baseUrl,
   createNewUser,
   TTL_IN_MINUTES_MAGIC_LINK,
+  normalizeEmail,
 } from "@lib/Auth/IronSession/IronSession";
 import sendMail, { templates } from "@lib/Email/sendMail";
 import { validation } from "pages/auth/signup";
@@ -25,7 +26,8 @@ export default withIronSessionApiRoute(async function singUp(
       strict: true,
       stripUnknown: true,
     });
-    const { email, firstName, name } = validated;
+    const { firstName, name } = validated;
+    const email = normalizeEmail(validated.email);
     const user = await getUserByEmail({ email });
 
     if (user) {
@@ -78,7 +80,7 @@ export default withIronSessionApiRoute(async function singUp(
       res.redirect(`/${authRoutes.errors.linkExpired}`);
       return;
     }
-    const lowerCasedEmail = _user.email.toLowerCase();
+    const lowerCasedEmail = normalizeEmail(_user.email);
     const exists = await getUserByEmail({ email: lowerCasedEmail });
     if (exists) {
       req.session.user = exists;

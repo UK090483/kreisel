@@ -2,6 +2,7 @@ import {
   sessionOptions,
   getUserByEmail,
   eraseOneTimePassword,
+  normalizeEmail,
 } from "@lib/Auth/IronSession/IronSession";
 import { NextApiRequest, NextApiResponse } from "next";
 import { withIronSessionApiRoute } from "iron-session/next";
@@ -15,7 +16,7 @@ async function loginRoute(req: NextApiRequest, res: NextApiResponse) {
     return;
   }
 
-  const lowerCasedEmail = email.toLowerCase();
+  const lowerCasedEmail = normalizeEmail(email);
 
   try {
     const user = await getUserByEmail({ email: lowerCasedEmail, password });
