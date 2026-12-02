@@ -9,36 +9,8 @@ export const focusOptions = [
   { title: "Erwachsene", value: "erwachsene" },
   { title: "LT in Schule", value: "lt-in-schule" },
   { title: "tiergestützt", value: "tiergestützt" },
+  { title: "AD(H)S", value: "adhs" },
 ];
-
-// export const degreeOptionsOld = [
-//   {
-//     title: "Bald weg! KREISELzertifikat Dyskalkulie",
-//     value: "kreiselzertifikat-dyskalkulie",
-//   },
-//   {
-//     title: "Bald weg! KREISELzertifikat Dyslexie",
-//     value: "kreiselzertifikat-dyslexie",
-//   },
-//   {
-//     title: "Bald weg! KREISELurkunde Dyskalkulie",
-//     value: "kreiselurkunde-dyskalkulie",
-//   },
-//   {
-//     title: "Bald weg! KREISELurkunde Dyslexie",
-//     value: "kreiselurkunde-dyslexie",
-//   },
-
-//   {
-//     title: "Bald weg! Integrative*r Lerntherapeut*in FiL Schwerpunkt Dyslexie",
-//     value: "integrative-lerntherapeut-dyslexie",
-//   },
-//   {
-//     title:
-//       "Bald weg! Integrative*r Lerntherapeut*in FiL Schwerpunkt Dyskalkulie",
-//     value: "integrative-lerntherapeut-dyskalkulie",
-//   },
-// ];
 
 export const degreeOptions = [
   { title: "KREISEL-Grundlagen", value: "kreisel-grundlagen" },
