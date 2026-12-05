@@ -55,7 +55,7 @@ export default SanityImage;
 const handleWidthAndHeight = (
   props: ISanityImageProps,
   currentUrl: string,
-  prevStyle: React.CSSProperties | undefined
+  prevStyle: React.CSSProperties | undefined,
 ) => {
   if (!props.src) return {};
 

@@ -51,6 +51,7 @@
   "explorerExclude.backup": null,
   "workspace.isHidden": true,
   "cSpell.words": [
+    "adhs",
     "clsx",
     "csrfToken",
     "fieldsets",
@@ -71,5 +72,6 @@
     "testid",
     "zirkon"
   ],
-  "typescript.tsdk": "node_modules/typescript/lib"
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "js/ts.tsdk.path": "node_modules/typescript/lib"
 }

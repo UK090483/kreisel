@@ -9,12 +9,12 @@ import {
 import { previewClient } from "@services/SanityService/sanity.server";
 import { sessionOptions } from "@lib/Auth/IronSession/IronSession";
 import authRoutes from "@lib/Auth/authRoutes";
+import { BackButton } from "components/Organism/Layout/BackButton";
 import { Session } from "next-auth";
 import { GetServerSideProps } from "next";
 import { withIronSessionSsr } from "iron-session/next";
 import React, { ReactElement, ReactNode } from "react";
 import clsx from "clsx";
-import { BackButton } from "components/Organism/Layout/BackButton";
 
 type ProfileProps = {
   session: Session | null;
@@ -81,7 +81,7 @@ export const getServerSideProps: GetServerSideProps = withIronSessionSsr(
       props: {},
     };
   },
-  sessionOptions
+  sessionOptions,
 );
 
 // eslint-disable-next-line import/no-unused-modules

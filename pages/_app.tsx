@@ -12,7 +12,7 @@ import { ReactElement, ReactNode, lazy } from "react";
 import { NextComponentType, NextPageContext } from "next";
 import { PreviewSuspense } from "@sanity/preview-kit";
 const PreviewPageBuilderContextProvider = lazy(
-  () => import("../PageBuilder/AppContext/PrevPageBuilderContext")
+  () => import("../PageBuilder/AppContext/PrevPageBuilderContext"),
 );
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
