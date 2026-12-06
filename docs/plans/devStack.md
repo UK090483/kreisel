@@ -45,6 +45,17 @@ erlaubt. Laut Fair-Use-Regeln zählt auch ein bezahlter Entwickler als
 kommerziell. Bitte prüfen, ob das für KREISEL zutrifft
 (https://vercel.com/docs/limits/fair-use-guidelines).
 
+## Branch-Workflow
+
+Entschieden am 2026-12-06: `develop` ist die Zwischenstufe vor Production.
+
+1. Feature-Branch, PR nach `develop`.
+2. Auf der Dev-Domain testen.
+3. PR von `develop` nach `main` (Production).
+
+Jeder Feature-Branch bekommt zusätzlich eine eigene Preview mit den
+Preview-Variablen.
+
 ## Schritte
 
 ### 1. Mail-Umleitung (Code)
@@ -67,6 +78,10 @@ prüfen können.
   Warnung.
 
 ### 2. Dev-Dataset pseudonymisieren (Skript)
+
+Status: am 2026-12-06 zurückgestellt, wird vorerst nicht umgesetzt. Folgen:
+`development` enthält weiter echte Personendaten, und umgeleitete Mails mit
+Namen landen bei testmail.app.
 
 Skript, das im Dataset `development` personenbezogene Felder von `member`
 ersetzt: E-Mail (`email.current`), Vor- und Nachname, Telefon, Mobil,
@@ -181,6 +196,5 @@ echte Daten in Tests landen. Dann 3, 4, 5 (Einrichtung), dann 6 und 7 (CI).
 
 ## Offene Entscheidungen
 
-- Profilbilder im Dev-Dataset: entfernen oder Platzhalter?
 - Name der Dev-Domain.
 - Hobby-Plan und kommerzielle Nutzung (siehe oben).
