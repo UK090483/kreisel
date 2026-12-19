@@ -4,11 +4,14 @@ import handUnderlineField from "../marks/HandUnderline/handUnderline.field";
 
 import linkField from "../marks/Link/link.field";
 import styleField from "../marks/Style/style.field";
+import { richTextComponents } from "../richTextComponents";
 import { defineType } from "sanity";
+
 
 export const defaultRichTextSchema = defineType({
   name: "defaultRichText",
   type: "array",
+  components: richTextComponents,
   title: "Text",
   of: [
     {

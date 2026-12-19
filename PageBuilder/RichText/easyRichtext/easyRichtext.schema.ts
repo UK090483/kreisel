@@ -1,8 +1,11 @@
+import { richTextComponents } from "../richTextComponents";
 import { defineType } from "sanity";
+
 
 export default defineType({
   name: "easyRichText",
   type: "array",
+  components: richTextComponents,
   title: "Text",
   of: [
     {
