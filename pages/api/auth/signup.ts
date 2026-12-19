@@ -58,7 +58,7 @@ export default withIronSessionApiRoute(async function singUp(
   if (req.method === "GET") {
     const seal = typeof req.query.seal === "string" && req.query.seal;
     if (!seal) {
-      res.redirect(`/${authRoutes.errors.linkExpired}`);
+      res.redirect(authRoutes.errors.linkExpired);
       return;
     }
     const unsealed = await unsealData<{
@@ -77,7 +77,7 @@ export default withIronSessionApiRoute(async function singUp(
     }
 
     if (!_user || !_user.email) {
-      res.redirect(`/${authRoutes.errors.linkExpired}`);
+      res.redirect(authRoutes.errors.linkExpired);
       return;
     }
     const lowerCasedEmail = normalizeEmail(_user.email);
