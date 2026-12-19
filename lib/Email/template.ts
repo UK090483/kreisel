@@ -1,6 +1,12 @@
 /* eslint-disable import/no-unused-modules */
 
-import { HeaderSection, ButtonSection, html } from "./templateParts";
+import {
+  HeaderSection,
+  ButtonSection,
+  TextSection,
+  escapeHtml,
+  html,
+} from "./templateParts";
 
 const baseUrl = "https://kreisel.vercel.app";
 const profileUrl = baseUrl + "/profile";
@@ -39,18 +45,26 @@ const templates = {
     subject: "Email Bestätigen",
   }),
 
-  memberUnlocked: {
-    html: html({
-      content: [
-        HeaderSection({ text: "Member Unlocked" }),
-        ButtonSection({
-          text: "zur Member Page",
-          url: memberUrl,
-        }),
-      ],
-    }),
-    text: "Member Unlocked",
-    subject: "Member Unlocked",
+  memberUnlocked: ({ firstName }: { firstName?: string }) => {
+    const greeting = firstName
+      ? `Hallo ${escapeHtml(firstName)},`
+      : "Hallo,";
+    const message =
+      "Ihr Zugang zum KREISEL-Mitgliederbereich ist jetzt freigeschaltet.";
+    return {
+      html: html({
+        content: [
+          HeaderSection({ text: "Zugang freigeschaltet" }),
+          TextSection({ text: `${greeting}<br/><br/>${message}` }),
+          ButtonSection({
+            text: "Zum Mitgliederbereich",
+            url: memberUrl,
+          }),
+        ],
+      }),
+      text: `${greeting}\n\n${message}\n\nZum Mitgliederbereich: ${memberUrl}`,
+      subject: "Ihr KREISEL-Zugang ist freigeschaltet",
+    };
   },
   memberLocked: {
     html: html({ content: [HeaderSection({ text: "Member Locked" })] }),
@@ -90,7 +104,9 @@ const templates = {
   },
   profileChangesNeedsReview: ({ name }: { name: string }) => ({
     html: html({
-      content: [HeaderSection({ text: `${name} hat sein Profil bearbeitet` })],
+      content: [HeaderSection({
+          text: `${escapeHtml(name)} hat sein Profil bearbeitet`,
+        })],
     }),
     text: `${name} hat sein Profil bearbeitet`,
     subject: `${name} hat sein Profil bearbeitet`,
@@ -98,7 +114,7 @@ const templates = {
   memberCreated: ({ name }: { name: string }) => {
     return {
       html: html({
-        content: [HeaderSection({ text: `${name} ist neues Member` })],
+        content: [HeaderSection({ text: `${escapeHtml(name)} ist neues Member` })],
       }),
       text: `${name} ist neues Member`,
       subject: `${name} ist neues Member`,

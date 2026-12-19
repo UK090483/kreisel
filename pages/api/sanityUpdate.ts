@@ -67,53 +67,37 @@ export default async function handler(
       memberErased,
     ],
     async (e, data) => {
-      //console.log({ e, data });
-      if (e.includes("memberCreated")) {
-        const name = data?.after?.name || "";
-        const firstName = data?.after?.firstName;
-        const email = data?.after?.email?.current;
-        if (
-          firstName === testUser.firstName ||
-          email === "konradullrich@me.com"
-        ) {
-          await sendMail({
-            to: "konradullrich@me.com",
-            template: templates.memberCreated({
-              name: `${firstName} ${name}`,
-            }),
-          });
-          return;
-        }
+      const firstName = data?.after?.firstName;
+      const name = data?.after?.name;
+      const email = data?.after?.email?.current;
+      const fullName =
+        [firstName, name].filter(Boolean).join(" ") || email || "Ohne Namen";
+      // the test member and the developer's own account do not mail the office
+      const isInternal =
+        firstName === testUser.firstName || email === "konradullrich@me.com";
+
+      if (e.includes("memberUnlocked") && email) {
         await sendMail({
-          to: "web@konradullrich.com",
-          template: templates.memberCreated({ name: `${firstName} ${name}` }),
-        });
-        await sendMail({
-          to: "mariekeklein@kreiselhh.de",
-          template: templates.memberCreated({ name: `${firstName} ${name}` }),
+          to: email,
+          template: templates.memberUnlocked({ firstName }),
         });
       }
-      if (e.includes("profileChanged")) {
-        const name = data?.after?.name || "";
-        const firstName = data?.after?.firstName;
-        const email = data?.after?.email?.current;
-        if (
-          firstName === testUser.firstName ||
-          email === "konradullrich@me.com"
-        ) {
-          await sendMail({
-            to: "konradullrich@me.com",
-            template: templates.profileChangesNeedsReview({
-              name: `${firstName} ${name}`,
-            }),
-          });
-          return;
+      if (e.includes("memberCreated")) {
+        const template = templates.memberCreated({ name: fullName });
+        if (isInternal) {
+          await sendMail({ to: "konradullrich@me.com", template });
+        } else {
+          await sendMail({ to: "web@konradullrich.com", template });
+          await sendMail({ to: "mariekeklein@kreiselhh.de", template });
         }
+      }
+      if (e.includes("profileChanged")) {
+        const template = templates.profileChangesNeedsReview({
+          name: fullName,
+        });
         await sendMail({
-          to: "mariekeklein@kreiselhh.de",
-          template: templates.profileChangesNeedsReview({
-            name: `${firstName} ${name}`,
-          }),
+          to: isInternal ? "konradullrich@me.com" : "mariekeklein@kreiselhh.de",
+          template,
         });
       }
     },

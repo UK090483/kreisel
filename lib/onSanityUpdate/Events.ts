@@ -17,7 +17,9 @@ export const memberUnlocked = makeEvent({
   type: "memberUnlocked",
   evaluate: [
     isMember,
-    ({ delta }) => {
+    ({ before, after, delta }) => {
+      // a member created in the Studio can be unlocked right away
+      if (before === null) return after?.allowMember === true;
       if (delta === null) return false;
       return !!(
         delta.allowMember &&
@@ -89,16 +91,24 @@ export const profileApproved = makeEvent({
   },
 });
 
+// the webhook fires for every document type, e.g. a new image asset from a
+// profile image upload, so these must check that a member is affected
 export const memberCreated = makeEvent({
   type: "memberCreated",
-  evaluate: ({ delta, before }) => {
-    return delta === null && before === null;
-  },
+  evaluate: [
+    isMember,
+    ({ delta, before }) => {
+      return delta === null && before === null;
+    },
+  ],
 });
 
 export const memberErased = makeEvent({
   type: "memberErased",
-  evaluate: ({ delta, after }) => {
-    return delta === null && after === null;
-  },
+  evaluate: [
+    isMember,
+    ({ delta, after }) => {
+      return delta === null && after === null;
+    },
+  ],
 });

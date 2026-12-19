@@ -73,6 +73,19 @@ describe("memberUnlocked", () => {
     }).toBe(false);
     run(memberUnlocked, {}).toBe(false);
   });
+
+  it("fires for a member created already unlocked", () => {
+    run(memberUnlocked, {
+      before: null,
+      after: { _type: "member", allowMember: true },
+      delta: null,
+    }).toBe(true);
+    run(memberUnlocked, {
+      before: null,
+      after: { _type: "member" },
+      delta: null,
+    }).toBe(false);
+  });
 });
 
 describe("ProfileLocked", () => {
@@ -117,6 +130,7 @@ describe("MemberCreated", () => {
     run(memberCreated, {
       delta: null,
       before: null,
+      after: { _type: "member" },
     }).toBe(true);
   });
   it("should not fire", () => {
@@ -125,6 +139,13 @@ describe("MemberCreated", () => {
       before: {},
     }).toBe(false);
     run(memberCreated, {}).toBe(false);
+  });
+  it("ignores other new documents, e.g. an uploaded image", () => {
+    run(memberCreated, {
+      delta: null,
+      before: null,
+      after: { _type: "sanity.imageAsset" },
+    }).toBe(false);
   });
 });
 

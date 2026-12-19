@@ -26,7 +26,7 @@ Status: offen (Stand 2026-12-02). Vercel bleibt auf dem Hobby-Plan.
   laufende URL testen, ohne eigenen `next dev`.
 - Alle Mails laufen über `sendMail` in `lib/Email/sendMail.ts` (MailerSend).
   Aufrufer: `pages/api/auth/sendMagicLink.ts`, `pages/api/auth/signup.ts`,
-  `lib/Email/emailEndpoint.tsx` und die Webhook-Verarbeitung in
+  und die Webhook-Verarbeitung in `pages/api/sanityUpdate.ts` /
   `lib/onSanityUpdate`.
 
 ## Vercel Hobby: was geht

@@ -10,7 +10,10 @@ import type { NextApiRequest, NextApiResponse } from "next";
 jest.mock("@lib/Email/sendMail", () => ({
   __esModule: true,
   default: jest.fn(async () => true),
-  templates: new Proxy({}, { get: () => () => ({}) }),
+  templates: new Proxy(
+    {},
+    { get: (_, key) => (args: unknown) => ({ template: key, args }) }
+  ),
 }));
 
 const secret = "webhook-test-secret";
@@ -77,5 +80,66 @@ describe("/api/sanityUpdate", () => {
     const res = await call(signed());
     expect(res._getStatusCode()).toBe(500);
     expect(sendMail).not.toHaveBeenCalled();
+  });
+
+  describe("mails", () => {
+    const send = async (body: object) => {
+      const text = JSON.stringify(body);
+      await call(signed(text), text);
+      return jest.mocked(sendMail).mock.calls.map(([mail]) => mail);
+    };
+    const member = {
+      _id: "member.1",
+      _type: "member",
+      firstName: "Erika",
+      name: "Muster",
+      email: { current: "erika@example.de" },
+    };
+
+    it("tells the member when the account is unlocked", async () => {
+      const mails = await send({
+        before: { ...member, allowMember: false },
+        after: { ...member, allowMember: true },
+      });
+      expect(mails).toEqual([
+        {
+          to: "erika@example.de",
+          template: {
+            template: "memberUnlocked",
+            args: { firstName: "Erika" },
+          },
+        },
+      ]);
+    });
+
+    it("sends nothing for other updates of a member", async () => {
+      const mails = await send({
+        before: { ...member, allowMember: true },
+        after: { ...member, allowMember: true, city: "Hamburg" },
+      });
+      expect(mails).toEqual([]);
+    });
+
+    it("sends no new-member mail for an uploaded image", async () => {
+      const mails = await send({
+        before: null,
+        after: { _id: "image-1", _type: "sanity.imageAsset" },
+      });
+      expect(mails).toEqual([]);
+    });
+
+    it("names a new member by email when the name is missing", async () => {
+      const mails = await send({
+        before: null,
+        after: { ...member, firstName: undefined, name: undefined },
+      });
+      expect(mails.length).toBeGreaterThan(0);
+      mails.forEach((mail) =>
+        expect(mail.template).toEqual({
+          template: "memberCreated",
+          args: { name: "erika@example.de" },
+        })
+      );
+    });
   });
 });

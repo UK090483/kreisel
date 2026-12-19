@@ -13,6 +13,26 @@ export const HeaderSection = ({ text }: { text: string }) => {
 `;
 };
 
+// names come from the member's own input and end up in HTML mails
+export const escapeHtml = (value: string) =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+export const TextSection = ({ text }: { text: string }) => {
+  return `
+<tr>
+  <td align="left"
+    style="padding: 0px 20px; font-size: 16px; line-height: 1.5; font-family: Helvetica, Arial, sans-serif; color: ${textColor};">
+     ${text}
+  </td>
+</tr>
+`;
+};
+
 export const ButtonSection = ({ text, url }: { text: string; url: string }) => {
   return `
   <tr>
