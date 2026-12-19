@@ -27,10 +27,7 @@ jobs:
       SANITY_API_TOKEN: ${{ secrets.SANITY_API_TOKEN }}
       # must equal AUTH_SECRET of the Vercel preview, or test cookies are rejected
       AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
-      # playwright/mail.spec.ts reads real mails from testmail.app; the free
-      # tier has 100 mails a month, so only deploys of `develop` get the key
-      # and every other preview skips those tests
-      TESTMAIL_API_KEY: ${{ github.event.deployment.ref == 'develop' && secrets.TESTMAIL_API_KEY || '' }}
+      # TESTMAIL_API_KEY is set by the step "Enable mail tests on develop"
       TESTMAIL_NAMESPACE: ${{ secrets.TESTMAIL_NAMESPACE }}
       # tag of EMAIL_REDIRECT_TO in the Vercel previews
       TESTMAIL_TAG: preview
@@ -56,6 +53,26 @@ jobs:
       # lockfile moved ahead of the image tag
       - name: Check Chromium
         run: pnpm exec playwright install chromium
+
+      # playwright/mail.spec.ts reads real mails from testmail.app; the free
+      # tier has 100 mails a month, so only the tip of `develop` gets the key
+      # and every other preview skips those tests. Vercel sets
+      # deployment.ref to the commit SHA, not the branch, so compare the SHA
+      # with the branch head instead.
+      - name: Enable mail tests on develop
+        env:
+          KEY: ${{ secrets.TESTMAIL_API_KEY }}
+          SHA: ${{ github.event.deployment.sha }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          head=$(node -e 'fetch(`https://api.github.com/repos/${process.env.REPO}/branches/develop`, { headers: { Authorization: `Bearer ${process.env.GH_TOKEN}` } }).then(r => r.json()).then(b => console.log(b.commit?.sha ?? ""))')
+          if [ -n "$KEY" ] && [ "$head" = "$SHA" ]; then
+            echo "TESTMAIL_API_KEY=$KEY" >> "$GITHUB_ENV"
+            echo "mail tests enabled: $SHA is the head of develop"
+          else
+            echo "mail tests skipped: $SHA is not the head of develop"
+          fi
 
       - name: Run Playwright
         run: pnpm test:e2e
