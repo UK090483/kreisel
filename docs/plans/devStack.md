@@ -197,6 +197,12 @@ Entschieden am 2026-12-05: testmail.app.
   wie `preview` nutzen.
 - Das API-Token kommt als GitHub Secret `TESTMAIL_API_KEY` dazu,
   der Namespace als `TESTMAIL_NAMESPACE`.
+- Status 2026-12-19: Account und Namespace angelegt. `EMAIL_REDIRECT_TO`
+  ist in Vercel (nur Preview, Tag `preview`) und in `.env.development.local`
+  (Tag `dev`) gesetzt, beide GitHub Secrets sind hinterlegt.
+  `playwright/mail.spec.ts` prüft den Magic Link über die GraphQL-API
+  (Key im Header `Authorization: Bearer`). Der Workflow gibt den Key nur bei
+  Deploys von `develop` weiter, sonst wird der Test übersprungen.
 - Datenschutz: Erst nach Schritt 2 (Pseudonymisierung) Mails an
   testmail.app umleiten. Vorher Serverstandort und AV-Vertrag prüfen.
 

@@ -27,6 +27,13 @@ jobs:
       SANITY_API_TOKEN: ${{ secrets.SANITY_API_TOKEN }}
       # must equal AUTH_SECRET of the Vercel preview, or test cookies are rejected
       AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+      # playwright/mail.spec.ts reads real mails from testmail.app; the free
+      # tier has 100 mails a month, so only deploys of `develop` get the key
+      # and every other preview skips those tests
+      TESTMAIL_API_KEY: ${{ github.event.deployment.ref == 'develop' && secrets.TESTMAIL_API_KEY || '' }}
+      TESTMAIL_NAMESPACE: ${{ secrets.TESTMAIL_NAMESPACE }}
+      # tag of EMAIL_REDIRECT_TO in the Vercel previews
+      TESTMAIL_TAG: preview
     steps:
       - name: Checkout
         uses: actions/checkout@v4

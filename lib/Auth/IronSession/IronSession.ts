@@ -81,11 +81,15 @@ declare module "iron-session" {
   }
 }
 
-export const baseUrl =
+// without trailing slash, links append "/api/…" (KREISEL_DEV_URL is often
+// set as "http://localhost:3000/")
+export const baseUrl = (
   process.env.KREISEL_DEV_URL ||
   (process.env.VERCEL_ENV === "production"
     ? process.env.KREISEL_PROD_URL
-    : `https://${process.env.VERCEL_URL}`);
+    : `https://${process.env.VERCEL_URL}`) ||
+  ""
+).replace(/\/+$/, "");
 
 export const getUser = async (req: NextRequest, res: NextResponse) => {
   const session = await getIronSession(req, res, sessionOptions);
