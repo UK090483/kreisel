@@ -31,9 +31,6 @@
   "exclude": [
     "node_modules",
     "studio/**",
-    "cypress/**",
-    "./cypress.config.ts",
-    "testPrepare.tsx",
-    "cypress"
+    "testPrepare.tsx"
   ]
 }

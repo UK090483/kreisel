@@ -140,10 +140,11 @@ Status: Code umgesetzt am 2026-12-19. `cypress/e2e/pages.cy.ts` ist durch
 seiten anonym und eingeloggt, 404), `.github/workflows/e2e.yml` läuft mit
 Playwright nur bei Preview-Deployments. Abweichung vom Plan: statt eindeutiger
 Testmitglieder pro Lauf serialisiert eine `concurrency`-Gruppe die Läufe.
-Noch offen (manuell): Protection Bypass in Vercel aktivieren und die GitHub
-Secrets `VERCEL_AUTOMATION_BYPASS_SECRET`, `SANITY_PROJECT_ID`,
-`SANITY_API_TOKEN` und `AUTH_SECRET` anlegen. Noch nicht gegen eine echte
-Preview in CI gelaufen.
+Die vier GitHub Secrets sind angelegt; der erste CI-Lauf gegen eine echte
+Preview war grün. Der Workflow nutzt das Playwright-Container-Image, damit
+Chromium nicht bei jedem Lauf installiert wird. Danach wurden auch die
+Cypress-Komponententests nach Jest portiert (Profil-Speichern zusätzlich als
+Playwright-Test) und Cypress komplett entfernt.
 
 `.github/workflows/e2e.yml` von Cypress auf Playwright umstellen.
 

@@ -12,6 +12,7 @@ const oldJest = {
   // ],
   verbose: true,
   moduleNameMapper: {
+    "^components$": "<rootDir>/components",
     "^components/(.*)$": "<rootDir>/components/$1",
     "^@services/(.*)$": "<rootDir>/services/$1",
     "^hooks/(.*)$": "<rootDir>/hooks/$1",
@@ -42,7 +43,6 @@ const oldJest = {
     "<rootDir>/next.config.js",
   ],
   testEnvironment: "jest-environment-jsdom",
-  modulePathIgnorePatterns: ["cypress"],
 
   setupFilesAfterEnv: ["<rootDir>/setupTests.js"],
   transformIgnorePatterns: [

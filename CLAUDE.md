@@ -17,9 +17,6 @@ pnpm lint                     # next lint --fix (only PageBuilder, components, h
 pnpm test                     # Jest unit tests with coverage
 pnpm exec jest lib/onSanityUpdate/Events.test.ts   # single Jest file
 pnpm exec jest -t "test name"                      # single Jest test by name
-pnpm cypress:component        # Cypress component tests (headless)
-pnpm cypress:open:component   # Cypress component tests (interactive)
-pnpm exec cypress run --component --spec cypress/component/Button.cy.tsx   # single component spec
 pnpm test:e2e                 # Playwright e2e (playwright/); starts its own `next dev` on :3100, refuses the production dataset, creates/deletes its own test member
 PLAYWRIGHT_BASE_URL=https://… pnpm test:e2e   # same tests against a running deployment (no own dev server)
 
@@ -29,7 +26,7 @@ cd studio && npm run deploy   # runs Studio jest tests first (predeploy), then s
 
 Env vars needed by the app: `SANITY_PROJECT_ID`, `SANITY_PROJECT_DATASET`, `SANITY_API_TOKEN` (preview/write client), `SANITY_WEBHOOK_SECRET` (must match the secret of the Sanity webhook that calls `/api/sanityUpdate`; unsigned or missing → rejected), plus email and session secrets typed in `env.d.ts` (`EMAIL_SERVER_*`, `EMAIL_FROM`, `AUTH_SECRET`, `IRONSESSION_PASSWORD`). Studio uses `SANITY_STUDIO_*` (see `studio/env.d.ts`). Local values live in `.env.local`. `.env.development.local` (root and `studio/`, git-ignored) points `next dev` / `sanity dev` at the `development` dataset; builds and deploys use `production`. The preview link needs `SANITY_STUDIO_PREVIEW_SECRET` (studio) to equal `SANITY_PREVIEW_SECRET` (app).
 
-CI (`.github/workflows`): Jest and Cypress component tests on every push; Playwright e2e (`.github/workflows/e2e.yml`) runs against each successful Vercel preview deployment (never production) with `SANITY_PROJECT_DATASET=development`; it needs the GitHub secrets `SANITY_PROJECT_ID`, `SANITY_API_TOKEN`, `AUTH_SECRET` (same value as the Vercel preview) and `VERCEL_AUTOMATION_BYPASS_SECRET`; a scheduled job exports the Sanity dataset to S3.
+CI (`.github/workflows`): Jest on every push; Playwright e2e (`.github/workflows/e2e.yml`) runs against each successful Vercel preview deployment (never production) with `SANITY_PROJECT_DATASET=development`; it needs the GitHub secrets `SANITY_PROJECT_ID`, `SANITY_API_TOKEN`, `AUTH_SECRET` (same value as the Vercel preview) and `VERCEL_AUTOMATION_BYPASS_SECRET`; a scheduled job exports the Sanity dataset to S3.
 
 ## Architecture
 
@@ -72,6 +69,6 @@ Because the Studio bundles `../PageBuilder`, `studio/sanity.cli.ts` dedupes `rea
 - Path aliases (tsconfig + `jest.config.js` `moduleNameMapper`): `@services/*`, `@lib/*`, plus bare `components/`, `lib/`, `hooks/`, `pages/`, `PageBuilder/` from the repo root. When adding an alias, update both files.
 - ESLint enforces `import/order`, `unused-imports/no-unused-imports` and warns on `import/no-unused-modules`; files whose exports are consumed by Next/Sanity (pages, configs) carry `/* eslint-disable import/no-unused-modules */`.
 - Styling: Tailwind (with `prettier-plugin-tailwindcss` class sorting).
-- Jest ignores `studio/`, `cypress/` and `playwright/`; the Sanity client is auto-mocked in `__mocks__/@sanity/client.tsx`, and `next.config.js` stubs the client when `NODE_ENV=test`. For query/data logic prefer `@sanity-labs/client-fake-for-test` (in-memory GROQ via groq-js) with `jest.unmock("@sanity/client")`, see `lib/Profile/profileQuery.test.ts`.
-- End-to-end tests are Playwright only (`playwright/`). Cypress is left only for component tests (`cypress/component`), which are meant to move to Jest/Playwright so Cypress can be removed.
+- Jest ignores `studio/` and `playwright/`; the Sanity client is auto-mocked in `__mocks__/@sanity/client.tsx`, and `next.config.js` stubs the client when `NODE_ENV=test`. For query/data logic prefer `@sanity-labs/client-fake-for-test` (in-memory GROQ via groq-js) with `jest.unmock("@sanity/client")`, see `lib/Profile/profileQuery.test.ts`.
+- Component tests are Jest + Testing Library, next to the component (`*.test.tsx`). `tests/renderWithContext.tsx` renders with a mocked Next router and the AppContext, and `renderPageBuilderComponent` runs a block's GROQ query against in-memory data first. End-to-end tests are Playwright only (`playwright/`). There is no Cypress anymore.
 - UI copy and Studio labels are in German.

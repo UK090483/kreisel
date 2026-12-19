@@ -7,7 +7,7 @@ import {
 } from "./fixtures";
 import { test, expect } from "@playwright/test";
 
-test.describe("profile save button", () => {
+test.describe("profile save", () => {
   test.beforeEach(async ({ context, baseURL }) => {
     await context.addCookies([await sessionCookie(baseURL!)]);
   });
@@ -61,5 +61,45 @@ test.describe("profile save button", () => {
     // the API answers only after the draft is written
     const draft = await sanityClient.getDocument(`drafts.${testMember._id}`);
     expect(draft).toMatchObject({ zipCode: "10115", city: "Hamburg" });
+  });
+  test("saves profile fields as draft and withdraws the approval", async ({
+    page,
+  }) => {
+    await createTestMember({ approved: true });
+
+    await page.goto("/profile");
+    await expect(page.locator("#practice")).toBeVisible();
+
+    await page.locator("#practice").fill("Praxis E2E");
+    await page.locator("#zipCode").fill("20095");
+    await page.locator("#focus").click();
+    await page.getByRole("option", { name: "Dyslexie" }).click();
+    await page.keyboard.press("Escape");
+    await page.locator("#offersInternship").click();
+
+    const response = page.waitForResponse(
+      (res) =>
+        res.request().method() === "POST" && res.url().endsWith("/profile")
+    );
+    await page.getByRole("button", { name: "Speichern" }).click();
+    expect((await response).ok()).toBe(true);
+
+    // changes wait as a draft for review in the Studio; the published
+    // profile goes offline until it is approved again
+    const draft = await sanityClient.getDocument(`drafts.${testMember._id}`);
+    expect(draft).toMatchObject({
+      practice: "Praxis E2E",
+      zipCode: "20095",
+      offersInternship: true,
+      focus: ["dyslexie"],
+    });
+    const published = await sanityClient.getDocument(testMember._id);
+    expect(published).toMatchObject({ approved: false });
+    expect(published).not.toHaveProperty("practice");
+
+    // the form starts clean again after the save
+    await expect(
+      page.getByRole("button", { name: "Speichern" })
+    ).not.toBeVisible();
   });
 });
