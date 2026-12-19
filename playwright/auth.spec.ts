@@ -1,9 +1,12 @@
 import {
   createTestMember,
+  deleteMembersByEmail,
   deleteTestMember,
+  expiredTimestamp,
   magicLink,
   sanityClient,
   sessionCookie,
+  signupLink,
   testMember,
 } from "./fixtures";
 import { test, expect } from "@playwright/test";
@@ -122,6 +125,71 @@ test.describe("login", () => {
     await expect(
       page.getByText("Email und Password passen leider nicht zusammen")
     ).toBeVisible();
+  });
+
+  test("expired magic link does not log in", async ({ page }) => {
+    await createTestMember();
+    await page.goto(await magicLink(testMember.email, expiredTimestamp()));
+    await expect(page).toHaveURL(/\/auth\/error\?error=linkExpired/);
+    await expect(signOut(page)).toHaveCount(0);
+  });
+
+  test("tampered magic link does not log in", async ({ page }) => {
+    await createTestMember();
+    const link = await magicLink();
+    // flip one character inside the seal's signature at the end
+    const tampered =
+      link.slice(0, -2) + (link.at(-2) === "a" ? "b" : "a") + link.at(-1);
+    expect(tampered).not.toBe(link);
+    await page.goto(tampered);
+    await page.goto("/");
+    await expect(signOut(page)).toHaveCount(0);
+  });
+});
+
+test.describe("signup", () => {
+  const newMember = {
+    email: "e2e-signup@example.com",
+    firstName: "E2E",
+    name: "Signup",
+  };
+
+  test.beforeEach(async () => {
+    await deleteMembersByEmail(newMember.email);
+  });
+  test.afterEach(async () => {
+    await deleteMembersByEmail(newMember.email);
+  });
+
+  test("verification link creates the member and logs in", async ({ page }) => {
+    await page.goto(
+      await signupLink({ ...newMember, email: "E2E-Signup@Example.com " })
+    );
+    await expect(signOut(page)).toBeVisible();
+
+    const created = await sanityClient.fetch(
+      `*[_type == "member" && email.current == $email]{firstName, name}`,
+      { email: newMember.email }
+    );
+    // stored once and lowercase, whatever was typed
+    expect(created).toEqual([{ firstName: "E2E", name: "Signup" }]);
+  });
+
+  test("expired verification link creates nothing", async ({ page }) => {
+    await page.goto(await signupLink(newMember, expiredTimestamp()));
+    await expect(page).toHaveURL(/\/auth\/error\?error=verification/);
+    const count = await sanityClient.fetch(
+      `count(*[_type == "member" && email.current == $email])`,
+      { email: newMember.email }
+    );
+    expect(count).toBe(0);
+  });
+
+  test("verification link without seal shows the expired page", async ({
+    page,
+  }) => {
+    await page.goto("/api/auth/signup");
+    await expect(page).toHaveURL(/\/auth\/error\?error=linkExpired/);
   });
 });
 

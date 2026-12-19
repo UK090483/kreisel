@@ -135,6 +135,16 @@ Preview-URLs wechseln, deshalb geht der Webhook nur an die feste Dev-Domain.
 
 ### 6. Playwright in CI (Code)
 
+Status: Code umgesetzt am 2026-12-19. `cypress/e2e/pages.cy.ts` ist durch
+`playwright/pages.spec.ts` ersetzt (alle veröffentlichten Seiten, Mitglieder-
+seiten anonym und eingeloggt, 404), `.github/workflows/e2e.yml` läuft mit
+Playwright nur bei Preview-Deployments. Abweichung vom Plan: statt eindeutiger
+Testmitglieder pro Lauf serialisiert eine `concurrency`-Gruppe die Läufe.
+Noch offen (manuell): Protection Bypass in Vercel aktivieren und die GitHub
+Secrets `VERCEL_AUTOMATION_BYPASS_SECRET`, `SANITY_PROJECT_ID`,
+`SANITY_API_TOKEN` und `AUTH_SECRET` anlegen. Noch nicht gegen eine echte
+Preview in CI gelaufen.
+
 `.github/workflows/e2e.yml` von Cypress auf Playwright umstellen.
 
 - Läuft bei `deployment_status == success` für Preview-Deployments, nicht für

@@ -3,6 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 // own port: a `next dev` on 3000 may belong to another project or read another dataset
 const port = Number(process.env.PLAYWRIGHT_PORT || 3100);
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || `http://localhost:${port}`;
+// lets CI through Vercel's Deployment Protection on preview URLs
+const bypassSecret = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
 
 // eslint-disable-next-line import/no-unused-modules
 export default defineConfig({
@@ -15,6 +17,12 @@ export default defineConfig({
   use: {
     baseURL,
     trace: "retain-on-failure",
+    ...(bypassSecret && {
+      extraHTTPHeaders: {
+        "x-vercel-protection-bypass": bypassSecret,
+        "x-vercel-set-bypass-cookie": "true",
+      },
+    }),
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: process.env.PLAYWRIGHT_BASE_URL

@@ -1,4 +1,3 @@
-import testUser from "./testUser";
 import { defineConfig } from "cypress";
 
 import { createClient } from "@sanity/client";
@@ -35,27 +34,7 @@ let sanityClient = createClient({
 
 // eslint-disable-next-line import/no-unused-modules
 export default defineConfig({
-  e2e: {
-    retries: { openMode: 3, runMode: 3 },
-    viewportWidth: 1920,
-    viewportHeight: 1080,
-    baseUrl: "http://localhost:3000/",
-    async setupNodeEvents(on, config) {
-      const pages = await sanityClient.fetch<{ slug: string }[]>(
-        `*[_type == 'page' && defined(slug) ][]{'slug': select( defined(pageType) => '/' + pageType->slug.current + '/'+ slug.current, '/' + slug.current   )}`
-      );
-
-      config.env.testUser = testUser;
-      config.env.pages = pages;
-
-      const response = await fetch(`${config.baseUrl}/api/ping`);
-      const ping = await response.json();
-      config.baseUrl = ping.baseUrl;
-
-      return config;
-    },
-  },
-
+  // end-to-end tests live in playwright/
   component: {
     video: false,
     viewportWidth: 1920,
