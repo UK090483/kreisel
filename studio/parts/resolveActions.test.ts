@@ -36,14 +36,8 @@ describe("resolve Actions", () => {
   });
   it.each(createOrDeleteActions)(
     "should disallow %s for config siteConfig",
-    () => {
-      expect(run({ schemaType: "siteConfig" })).not.toContain("unpublish");
-    }
-  );
-  it.each(createOrDeleteActions)(
-    "should disallow %s for mitglieder PageType",
     (action) => {
-      expect(run({ documentId: mitgliederPageTypeId })).not.toContain(action);
+      expect(run({ schemaType: "siteConfig" })).not.toContain(action);
     }
   );
   it.each(createOrDeleteActions)(
@@ -58,4 +52,22 @@ describe("resolve Actions", () => {
       expect(run({ documentId: mitgliederPageId })).not.toContain(action);
     }
   );
+  it("should not allow members to be duplicated", () => {
+    expect(run({ schemaType: "member" })).not.toContain("duplicate");
+  });
+  it.each(["delete", "discardChanges", "publish", "unpublish", "restore"])(
+    "should keep %s for members",
+    (action) => {
+      expect(run({ schemaType: "member" })).toContain(action);
+    }
+  );
+  it("should put the approve action first for members", () => {
+    const res = resolveActions(
+      actions.map((i) => ({ action: i })) as DocumentActionComponent[],
+      { documentId: "any", schemaType: "member" } as DocumentActionsContext
+    );
+    expect(res).toHaveLength(6);
+    expect(res[0].action).toBeUndefined();
+    expect(res[0].name).toBe("ApproveAction");
+  });
 });

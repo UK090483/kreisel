@@ -4,11 +4,55 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v2
         with:
           version: 8
-      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
       - name: Run tests
         run: pnpm run test
+
+  # the Studio is its own npm package and is neither tested by the job above
+  # nor built by Vercel, so without this job its errors show up only at
+  # `npm run deploy`
+  studio:
+    runs-on: ubuntu-latest
+    env:
+      # same values as the deployed Studio; the project id is not secret
+      SANITY_STUDIO_PROJECT_ID: jgnu3d9f
+      SANITY_STUDIO_DATASET: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v2
+        with:
+          version: 8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      # the Studio bundles ../PageBuilder, which imports packages from the
+      # root node_modules
+      - name: Install root dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Studio dependencies
+        working-directory: studio
+        run: npm ci
+      - name: Type check
+        working-directory: studio
+        run: npx tsc --noEmit -p .
+      # sanity build does not report invalid schemas, they only show up in
+      # the running Studio; fails on errors, warnings are only printed
+      - name: Validate schema
+        working-directory: studio
+        run: npx sanity schema validate
+      - name: Run tests
+        working-directory: studio
+        run: npx jest
+      - name: Build
+        working-directory: studio
+        run: npm run build
